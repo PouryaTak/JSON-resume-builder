@@ -3,7 +3,7 @@ import { useAtom } from 'jotai';
 import { resolveTheme } from '../pdf/theme';
 import { parseResume, resumeJsonSchema } from '../schema/resume';
 import { sampleJson } from '../schema/sample';
-import { settingsAtom, sourceAtom } from '../state/atoms';
+import { lastUploadAtom, settingsAtom, sourceAtom } from '../state/atoms';
 import { downloadBlob, downloadJson, resumeFilename } from './download';
 import { Toolbar } from './Toolbar';
 import { AtsPanel } from './AtsPanel';
@@ -24,6 +24,7 @@ function subscribeCompact(change: () => void) {
 
 export default function App() {
   const [source, setSource] = useAtom(sourceAtom);
+  const [lastUpload, setLastUpload] = useAtom(lastUploadAtom);
   const [settings] = useAtom(settingsAtom);
   const [tab, setTab] = useState<Tab>('Edit');
   const compact = useSyncExternalStore(subscribeCompact, () => compactLayout.matches);
@@ -51,13 +52,14 @@ export default function App() {
     try {
       const content = (await file.text()).replace(/^\uFEFF/, '');
       if (id === interaction.current) {
+        setLastUpload({ name: file.name, source: content });
         changeSource(content);
         setTab('Edit');
       }
     } catch {
       if (id === interaction.current) setFileError(`Could not read ${file.name}.`);
     }
-  }, [changeSource]);
+  }, [changeSource, setLastUpload]);
 
   useEffect(() => {
     let dragDepth = 0;
@@ -163,7 +165,11 @@ export default function App() {
             <Editor source={source} onChange={changeSource} />
           </Suspense>
           <div className={styles.editorFooter}>
-            <span>Drop a JSON file anywhere</span>
+            {lastUpload ? (
+              <button type="button" className={styles.restoreUpload} onClick={() => changeSource(lastUpload.source)}>
+                Restore {lastUpload.name}
+              </button>
+            ) : <span>Drop a JSON file anywhere</span>}
             <button type="button" onClick={() => downloadJson(resumeJsonSchema, 'resume.schema.json')}>Download JSON Schema</button>
           </div>
         </section>

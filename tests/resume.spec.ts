@@ -50,6 +50,14 @@ test('uploads JSON, applies a typography override, and downloads the validated P
   const warmPreview = Date.now() - warmStart;
   console.info(`Preview browser timing: first ${firstPreview} ms, warm edit ${warmPreview} ms including debounce`);
 
+  const editor = page.getByRole('textbox', { name: 'Resume JSON' });
+  const editedSummary = 'An edited summary saved in the browser.';
+  await editor.fill(JSON.stringify({ ...fixture, summary: editedSummary }));
+  await page.reload();
+  await expect(editor).toContainText(editedSummary);
+  await expect(page.getByRole('spinbutton', { name: 'Name size (pt)' })).toHaveValue('27.5');
+  await expect(page.getByRole('link', { name: 'mailto:casey@example.com' })).toBeVisible();
+
   const result = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download PDF' }).click();
   const download = await result;
@@ -73,10 +81,17 @@ test('uploads JSON, applies a typography override, and downloads the validated P
     await task.destroy();
   }
 
-  await page.getByRole('textbox', { name: 'Resume JSON' }).fill('{');
+  await editor.fill('{');
   await expect(page.getByText('Showing the last valid PDF')).toBeVisible();
   await expect(page.getByRole('link', { name: 'mailto:casey@example.com' })).toBeVisible();
   await page.getByRole('button', { name: 'Load sample' }).click();
+  await page.reload();
+  await expect(editor).toContainText('Jane Doe');
+  await page.getByRole('button', { name: 'Restore casey.json' }).click();
+  await expect(editor).toContainText('Casey Rivera');
+  await expect(editor).not.toContainText(editedSummary);
+  await expect(page.getByRole('spinbutton', { name: 'Name size (pt)' })).toHaveValue('27.5');
+  await expect(page.getByRole('link', { name: 'mailto:casey@example.com' })).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 844 });
   const editTab = page.getByRole('tab', { name: 'Edit' });

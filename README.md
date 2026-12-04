@@ -28,6 +28,8 @@ Open the Local URL printed by Vite. Choose **Load sample** for a fictional resum
 
 Only `name` and `contact.email` are required. JSON must use double quotes and omit comments and trailing commas. The editor reports invalid values and unknown keys at their JSON paths. It keeps the last valid PDF visible while you edit invalid JSON.
 
+The app restores your editor draft and PDF settings when you reopen it in the same browser and site. The latest uploaded file is also kept as a separate copy. Use **Restore** followed by its filename in the editor footer to recover the original JSON after editing it or loading the sample. Clearing the site’s browser data removes these saved copies.
+
 | Field | Optional content |
 | --- | --- |
 | `headline` | Professional title or headline |

@@ -32,6 +32,18 @@ export const sourceAtom = atomWithStorage('resume-builder.source.v1', sampleJson
   { getOnInit: true },
 );
 
+type LastUpload = { name: string; source: string };
+
+export const lastUploadAtom = atomWithStorage<LastUpload | null>('resume-builder.last-upload.v1', null,
+  validatedStorage((value): value is LastUpload | null =>
+    value === null || (
+      typeof value === 'object' && 'name' in value && typeof value.name === 'string'
+      && 'source' in value && typeof value.source === 'string'
+    ),
+  ),
+  { getOnInit: true },
+);
+
 export const settingsAtom = atomWithStorage<Settings>('resume-builder.settings.v1', {},
   validatedStorage((value): value is Settings => settingsSchema.safeParse(value).success),
   { getOnInit: true },
