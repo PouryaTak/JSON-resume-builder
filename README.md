@@ -2,6 +2,8 @@
 
 Paste a resume as JSON, adjust its typography, and download a selectable, single-column PDF. The editor and settings are stored in the browser’s local storage. PDF generation and text extraction run in browser workers and reuse the exact PDF bytes for preview and download.
 
+[Open Resume Builder](https://pouryatak.github.io/JSON-resume-builder/)
+
 ## Run locally
 
 Requires Node.js 24+ and pnpm 11.9.0.
@@ -65,13 +67,15 @@ pnpm preview
 
 Serve the contents of `dist/` on a static host. For Cloudflare Pages, Netlify, and Vercel, use `pnpm build` as the build command and `dist` as the output directory. [Vite static deployment guide](https://vite.dev/guide/static-deploy)
 
-For a GitHub Pages project site or another subdirectory, build with the path that serves the app.
+The [CI workflow](.github/workflows/ci.yml) publishes the verified build to GitHub Pages from `main`. See [Release](docs/release.md) for deployment and rollback.
+
+When building manually for a subdirectory, use the path that serves the app.
 
 ```sh
-VITE_BASE_PATH=/resume-builder/ pnpm build
+VITE_BASE_PATH=/JSON-resume-builder/ pnpm build
 ```
 
-For GitHub Pages, publish `dist/` as a Pages artifact. For a root domain, use the default base path `/`. [GitHub Pages publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+For a root domain, use the default base path `/`. [Vite GitHub Pages guide](https://vite.dev/guide/static-deploy#github-pages)
 
 The built HTML enforces a same-origin Content Security Policy. The included `_headers` file enables the corresponding HTTP policy on hosts that support it, including Cloudflare Pages and Netlify. The PDF layout engine needs the `wasm-unsafe-eval` script directive and the editor uses inline styles. [Cloudflare Pages custom headers](https://developers.cloudflare.com/pages/configuration/headers/)
 
