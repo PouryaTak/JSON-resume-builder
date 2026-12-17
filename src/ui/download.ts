@@ -14,9 +14,3 @@ export function downloadJson(value: unknown, filename: string) {
     type: 'application/json',
   }), filename);
 }
-
-export function resumeFilename(name: string) {
-  const normalized = name.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}'’.-]+/gu, '-').replace(/^[.-]+|[.-]+$/g, '');
-  const basename = Array.from(normalized).slice(0, 100).join('');
-  return basename ? `${basename}-Resume.pdf` : 'Resume.pdf';
-}

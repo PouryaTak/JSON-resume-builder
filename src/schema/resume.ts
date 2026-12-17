@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { contactFields } from './contacts';
 import { sectionNames } from './sections';
 
 const text = z.string().trim();
@@ -30,6 +31,7 @@ export const resumeSchema = z.object({
     links: z.array(z.object({ label: text.optional(), url: webUrl.optional() })).optional(),
     languages: z.array(text).optional(),
   }, { error: 'Enter a contact object with an email address.' }),
+  contactOrder: z.array(z.enum(contactFields)).optional(),
   summary: text.optional(),
   experience: z.array(experienceSchema).optional(),
   skills: z.array(z.object({ stack: text.optional(), tools: z.array(text).optional() })).optional(),

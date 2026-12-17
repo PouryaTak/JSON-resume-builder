@@ -6,9 +6,15 @@ import { checkExtraction } from '../src/ats/checks';
 import { extractPdf, normalizeText } from '../src/ats/extract';
 import { renderResume } from '../src/pdf/render';
 import { fontFamilies } from '../src/pdf/theme';
+import { defaultResumeTitle, resumeFilename } from '../src/pdf/title';
 import { sampleResume } from '../src/schema/sample';
 
 const fontRoot = fileURLToPath(new URL('../public/fonts/', import.meta.url));
+
+test('preserves the sortable local date in a long default filename', () => {
+  const title = defaultResumeTitle('A'.repeat(120), new Date(2026, 1, 3, 12));
+  expect(resumeFilename(title)).toBe(`${'a'.repeat(89)}-2026-02-03.pdf`);
+});
 
 test('renders the complete sample on one Letter page with ordered selectable text', async () => {
   const { instance } = renderResume(sampleResume, {}, fontRoot);
@@ -33,7 +39,7 @@ test('renders the complete sample on one Letter page with ordered selectable tex
     }
     const { info } = await pdf.getMetadata();
     expect(info).toMatchObject({
-      Title: 'Jane Doe — Resume', Author: 'Jane Doe', Subject: sampleResume.headline,
+      Title: defaultResumeTitle(sampleResume.name), Author: 'Jane Doe', Subject: sampleResume.headline,
       Language: 'en-US', Keywords: expect.stringContaining('TypeScript'),
     });
   } finally {

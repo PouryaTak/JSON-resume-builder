@@ -14,12 +14,12 @@ test('validates the full sample and a minimal resume', () => {
 test('reports invalid JSON and nested validation paths', () => {
   expect(parseResume('{').errors[0].path).toBe('$');
   const result = parseResume(JSON.stringify({
-    name: '', contact: { email: 'invalid' }, experience: [{ start: '2024-13' }],
+    name: '', contact: { email: 'invalid' }, contactOrder: ['website'], experience: [{ start: '2024-13' }],
     projects: [{ url: 'javascript:alert(1)' }],
   }));
   expect(result.resume).toBeNull();
   expect(result.errors.map(error => error.path)).toEqual([
-    '$.name', '$.contact.email', '$.experience[0].start', '$.projects[0].url',
+    '$.name', '$.contact.email', '$.contactOrder[0]', '$.experience[0].start', '$.projects[0].url',
   ]);
 });
 

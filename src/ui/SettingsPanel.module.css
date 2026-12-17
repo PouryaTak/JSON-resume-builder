@@ -18,6 +18,7 @@
     linear-gradient(-45deg, transparent 53%, #626881 54% 68%, transparent 69%) right 8px center / 5px 6px no-repeat #fafbfe;
 }
 .field > input[aria-invalid] { border-color: #b94a61; }
+.hint { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
 .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
 .margins { margin-top: 4px; padding: 7px 0; }
 .margins summary { cursor: pointer; color: #484f6b; font-size: 14px; font-weight: 630; }

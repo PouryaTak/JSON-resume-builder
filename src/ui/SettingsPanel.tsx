@@ -65,7 +65,7 @@ function switchUnit(page: CustomPage, unit: CustomPage['unit']): CustomPage {
 
 const customDefault: CustomPage = { preset: 'Custom', unit: 'mm', width: 215.9, height: 279.4 };
 
-export function SettingsPanel() {
+export function SettingsPanel({ defaultTitle }: { defaultTitle: string }) {
   const [settings, setSettings] = useAtom(settingsAtom);
   const [role, setRole] = useState<Role>('name');
   const [importStatus, setImportStatus] = useState({ message: '', error: false });
@@ -116,6 +116,18 @@ export function SettingsPanel() {
 
   return (
     <div className={styles.panel}>
+      <section className={styles.group} aria-labelledby="document-settings">
+        <h3 id="document-settings">Document</h3>
+        <Field label="Title">
+          <input type="text" value={settings.title ?? defaultTitle} placeholder={defaultTitle}
+            aria-describedby="resume-title-hint"
+            onChange={event => update('title', event.currentTarget.value)}
+            onBlur={event => {
+              if (settings.title !== undefined && !event.currentTarget.value.trim()) update('title', undefined);
+            }} />
+        </Field>
+        <p id="resume-title-hint" className={styles.hint}>Used for the PDF title and filename. Clear to restore the default.</p>
+      </section>
       <section className={styles.group} aria-labelledby="page-settings">
         <h3 id="page-settings">Page layout</h3>
         <Field label="Page size">

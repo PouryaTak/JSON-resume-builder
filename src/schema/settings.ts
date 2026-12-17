@@ -32,7 +32,8 @@ const roleOverride = z.strictObject({
   color: z.string().regex(/^#[\da-f]{6}$/i, 'Enter a six-digit hex color.').optional(),
 });
 
-export const settingsSchema = z.strictObject({
+const currentSettingsSchema = z.strictObject({
+  title: z.string().optional(),
   fontFamily: fontFamily.optional(),
   sizeScale: bounded(settingRanges.sizeScale).optional(),
   lineHeight: bounded(settingRanges.lineHeight).optional(),
@@ -42,6 +43,15 @@ export const settingsSchema = z.strictObject({
   page: pageSchema.optional(),
   roles: z.partialRecord(z.enum(roles), roleOverride).optional(),
 });
+
+export const settingsSchema = z.preprocess(value => {
+  // Preserve other preferences from settings saved before contactOrder moved into resume JSON.
+  if (!value || typeof value !== 'object' || !('contactOrder' in value)) return value;
+  const current: { contactOrder?: unknown } = { ...value };
+  delete current.contactOrder;
+  return current;
+}, currentSettingsSchema);
+
 export type Settings = z.infer<typeof settingsSchema>;
 export type PageSettings = NonNullable<Settings['page']>;
 export type CustomPage = Extract<PageSettings, { preset: 'Custom' }>;

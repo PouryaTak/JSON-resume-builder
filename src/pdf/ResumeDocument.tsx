@@ -49,8 +49,9 @@ function Entry({ item, theme, spaceAbove }: {
   );
 }
 
-export function ResumeDocument({ resume, theme, content }: {
+export function ResumeDocument({ resume, title, theme, content }: {
   resume: Resume;
+  title: string;
   theme: ResolvedTheme;
   content: ReturnType<typeof resumeContent>;
 }) {
@@ -58,7 +59,7 @@ export function ResumeDocument({ resume, theme, content }: {
   const skills = (resume.skills ?? []).flatMap(skill => skill.tools ?? []).filter(Boolean);
   return (
     <Document
-      title={`${resume.name} — Resume`}
+      title={title}
       author={resume.name}
       subject={resume.headline}
       keywords={[...new Set(skills)].join(', ')}

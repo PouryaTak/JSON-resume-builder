@@ -21,8 +21,10 @@ Open the Local URL printed by Vite. Choose **Load sample** for a fictional resum
 {
   "name": "Jane Doe",
   "contact": {
-    "email": "jane@example.com"
-  }
+    "email": "jane@example.com",
+    "phone": "(+1) 555-010-0100"
+  },
+  "contactOrder": ["email", "phone"]
 }
 ```
 
@@ -34,6 +36,7 @@ The app restores your editor draft and PDF settings when you reopen it in the sa
 | --- | --- |
 | `headline` | Professional title or headline |
 | `contact` | `phone`, `location`, `links` with `label` and `url`, and `languages` as a list of strings |
+| `contactOrder` | The preferred order of `phone`, `email`, `location`, `links`, and `languages` in the header |
 | `summary` | One text paragraph |
 | `experience` | Jobs with `company`, `title`, `start`, `end`, `location`, `description`, and `items` |
 | `skills` | Groups with `stack` and `tools` as a list of strings |
@@ -44,7 +47,7 @@ The app restores your editor draft and PDF settings when you reopen it in the sa
 
 Experience dates use `YYYY-MM`. Set `end` to `null` to display “Present.” Education and certification dates accept `YYYY` or `YYYY-MM`. Link URLs use HTTP or HTTPS. The `items` arrays contain bullet text without a bullet prefix.
 
-Unlisted sections with content follow the specified `sectionOrder` in the default order shown above. Sections with no printable content are omitted. The complete example lives in [src/schema/sample.ts](src/schema/sample.ts).
+Unlisted contact fields and sections with content follow the specified `contactOrder` and `sectionOrder` in the default order shown above. Empty fields and sections are omitted. The complete example lives in [src/schema/sample.ts](src/schema/sample.ts).
 
 ## PDF settings and extraction
 

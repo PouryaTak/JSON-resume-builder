@@ -14,10 +14,7 @@ const storage = createJSONStorage<unknown>(() => ({
   },
 }));
 
-function validatedStorage<T>(valid: (value: unknown) => value is T) {
-  function read(value: unknown, fallback: T) {
-    return valid(value) ? value : fallback;
-  }
+function validatedStorage<T>(read: (value: unknown, fallback: T) => T) {
   return {
     getItem: (key: string, fallback: T) => read(storage.getItem(key, fallback), fallback),
     setItem: (key: string, value: T) => storage.setItem(key, value),
@@ -28,23 +25,24 @@ function validatedStorage<T>(valid: (value: unknown) => value is T) {
 }
 
 export const sourceAtom = atomWithStorage('resume-builder.source.v1', sampleJson,
-  validatedStorage((value): value is string => typeof value === 'string'),
+  validatedStorage<string>((value, fallback) => typeof value === 'string' ? value : fallback),
   { getOnInit: true },
 );
 
 type LastUpload = { name: string; source: string };
 
+function isLastUpload(value: unknown): value is LastUpload {
+  return value !== null && typeof value === 'object'
+    && 'name' in value && typeof value.name === 'string'
+    && 'source' in value && typeof value.source === 'string';
+}
+
 export const lastUploadAtom = atomWithStorage<LastUpload | null>('resume-builder.last-upload.v1', null,
-  validatedStorage((value): value is LastUpload | null =>
-    value === null || (
-      typeof value === 'object' && 'name' in value && typeof value.name === 'string'
-      && 'source' in value && typeof value.source === 'string'
-    ),
-  ),
+  validatedStorage<LastUpload | null>((value, fallback) => value === null || isLastUpload(value) ? value : fallback),
   { getOnInit: true },
 );
 
 export const settingsAtom = atomWithStorage<Settings>('resume-builder.settings.v1', {},
-  validatedStorage((value): value is Settings => settingsSchema.safeParse(value).success),
+  validatedStorage<Settings>((value, fallback) => settingsSchema.safeParse(value).data ?? fallback),
   { getOnInit: true },
 );

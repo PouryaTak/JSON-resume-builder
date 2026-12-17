@@ -1,3 +1,4 @@
+import { resolveContactOrder, type ContactField } from '../schema/contacts';
 import type { Resume } from '../schema/resume';
 import { sectionNames, type SectionName } from '../schema/sections';
 import type { Role } from './theme';
@@ -51,16 +52,17 @@ function entryTitle(name?: string, title?: string, dates?: string, location?: st
 
 export function resumeContent(resume: Resume) {
   const { contact } = resume;
+  const contactParts: Record<ContactField, Paragraph> = {
+    phone: paragraph('contact', contact.phone),
+    email: paragraph('contact', contact.email, `mailto:${contact.email}`),
+    location: paragraph('contact', contact.location),
+    links: join((contact.links ?? []).map(link => paragraph('contact', link.label || link.url, link.url)), run('contact', ' · ')),
+    languages: paragraph('contact', (contact.languages ?? []).filter(Boolean).join(' · ')),
+  };
   const header = [
     paragraph('name', resume.name.toUpperCase()),
     paragraph('headline', resume.headline),
-    join([
-      paragraph('contact', contact.phone),
-      paragraph('contact', contact.email, `mailto:${contact.email}`),
-      paragraph('contact', contact.location),
-      join((contact.links ?? []).map(link => paragraph('contact', link.label || link.url, link.url)), run('contact', ' · ')),
-      paragraph('contact', (contact.languages ?? []).filter(Boolean).join(' · ')),
-    ], run('contact', ' | ')),
+    join(resolveContactOrder(resume.contactOrder).map(field => contactParts[field]), run('contact', ' | ')),
   ].filter(part => part.length);
 
   const entries: Record<SectionName, Entry[]> = {

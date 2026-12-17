@@ -2,8 +2,12 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { extractPdf, normalizeText } from '../src/ats/extract';
+import { sampleResume } from '../src/schema/sample';
+
+test.use({ timezoneId: 'Asia/Tehran' });
 
 test('uploads JSON, applies a typography override, and downloads the validated PDF', async ({ page, baseURL }) => {
+  await page.clock.setFixedTime(new Date('2026-12-17T21:00:00Z'));
   const requestErrors: string[] = [];
   page.on('request', request => {
     const url = new URL(request.url());
@@ -42,6 +46,7 @@ test('uploads JSON, applies a typography override, and downloads the validated P
     buffer: Buffer.from(JSON.stringify(fixture)),
   });
   await expect(page.getByRole('link', { name: 'mailto:casey@example.com' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue('casey-rivera-2026-12-18');
 
   const warmStart = Date.now();
   await page.getByRole('spinbutton', { name: 'Name size (pt)' }).fill('27.5');
@@ -61,7 +66,7 @@ test('uploads JSON, applies a typography override, and downloads the validated P
   const result = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download PDF' }).click();
   const download = await result;
-  expect(download.suggestedFilename()).toBe('Casey-Rivera-Resume.pdf');
+  expect(download.suggestedFilename()).toBe('casey-rivera-2026-12-18.pdf');
   const pathname = await download.path();
   expect(pathname).not.toBeNull();
 
@@ -71,6 +76,7 @@ test('uploads JSON, applies a typography override, and downloads the validated P
   try {
     const pdf = await task.promise;
     expect(pdf.numPages).toBe(1);
+    expect((await pdf.getMetadata()).info).toMatchObject({ Title: 'casey-rivera-2026-12-18' });
     const text = normalizeText((await extractPdf(pdf)).text);
     expect(text).toContain('CASEY RIVERA 555-0102 | casey@example.com');
     expect(text).toContain('EXPERIENCE Evergreen Studio — Interface Engineer Jan 2022 – Present • Delivered 14 efficient office workflows. SKILLS Frontend: React · CSS');
@@ -104,4 +110,48 @@ test('uploads JSON, applies a typography override, and downloads the validated P
   await expect(page.getByRole('combobox', { name: 'Page size' })).toBeVisible();
   expect(requestErrors).toEqual([]);
   expect(errors).toEqual([]);
+});
+
+test('uses the JSON contact order and the custom title in the downloaded PDF', async ({ page, baseURL }) => {
+  await page.clock.setFixedTime(new Date('2026-12-17T21:00:00Z'));
+  await page.addInitScript(() => {
+    const key = 'resume-builder.settings.v1';
+    if (!localStorage.getItem(key)) {
+      localStorage.setItem(key, JSON.stringify({ title: 'Previous title', contactOrder: ['location'] }));
+    }
+  });
+  await page.goto(baseURL!);
+  const title = page.getByRole('textbox', { name: 'Title', exact: true });
+  const editor = page.getByRole('textbox', { name: 'Resume JSON' });
+  await expect(title).toHaveValue('Previous title');
+  await expect(page.getByRole('heading', { name: 'Header contact order' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Load sample' }).click();
+  await expect(editor).toContainText('"contactOrder"');
+  await editor.fill(JSON.stringify({ ...sampleResume, contactOrder: ['email', 'links', 'email'] }));
+  await title.fill('Frontend / Resume');
+
+  await page.reload();
+  await expect(title).toHaveValue('Frontend / Resume');
+  await expect(page.getByRole('button', { name: 'Extraction passed' })).toBeVisible();
+
+  const result = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download PDF' }).click();
+  const download = await result;
+  expect(download.suggestedFilename()).toBe('Frontend-Resume.pdf');
+  const task = getDocument({
+    data: new Uint8Array(await readFile((await download.path())!)), useSystemFonts: false, isEvalSupported: false,
+  });
+  try {
+    const pdf = await task.promise;
+    expect((await pdf.getMetadata()).info).toMatchObject({ Title: 'Frontend / Resume' });
+    expect(normalizeText((await extractPdf(pdf)).text)).toContain(
+      'jane@example.com | GitHub · LinkedIn | (+1) 555-010-0100 | Berlin, Germany',
+    );
+  } finally {
+    await task.destroy();
+  }
+
+  await title.clear();
+  await title.blur();
+  await expect(title).toHaveValue('jane-doe-2026-12-18');
 });

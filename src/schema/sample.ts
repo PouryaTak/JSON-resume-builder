@@ -13,6 +13,7 @@ export const sampleResume = {
     ],
     languages: ['English (Fluent)', 'German (Conversational)'],
   },
+  contactOrder: ['phone', 'email', 'location', 'links', 'languages'],
   summary: 'Frontend engineer with 8 years of experience building accessible web products and design systems. Turns complex workflows into efficient interfaces for teams and customers.',
   experience: [
     {

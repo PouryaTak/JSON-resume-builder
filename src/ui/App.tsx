@@ -1,10 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
 import { useAtom } from 'jotai';
 import { resolveTheme } from '../pdf/theme';
+import { defaultResumeTitle, resumeFilename } from '../pdf/title';
 import { parseResume, resumeJsonSchema } from '../schema/resume';
 import { sampleJson } from '../schema/sample';
 import { lastUploadAtom, settingsAtom, sourceAtom } from '../state/atoms';
-import { downloadBlob, downloadJson, resumeFilename } from './download';
+import { downloadBlob, downloadJson } from './download';
 import { Toolbar } from './Toolbar';
 import { AtsPanel } from './AtsPanel';
 import { SettingsPanel } from './SettingsPanel';
@@ -34,7 +35,10 @@ export default function App() {
   const [fileError, setFileError] = useState('');
   const interaction = useRef(0);
   const parsed = useMemo(() => parseResume(source), [source]);
-  const { snapshot, pending, error } = usePdf(parsed.resume, settings);
+  const defaultTitle = defaultResumeTitle(parsed.resume?.name ?? '');
+  const title = settings.title?.trim() || defaultTitle;
+  const pdfSettings = useMemo(() => ({ ...settings, title }), [settings, title]);
+  const { snapshot, pending, error } = usePdf(parsed.resume, pdfSettings);
   const pageSize = resolveTheme(snapshot?.settings ?? settings).page.preset;
 
   const changeSource = useCallback((value: string) => {
@@ -123,8 +127,10 @@ export default function App() {
     <div className={styles.app}>
       <Toolbar
         onUpload={upload} onSample={() => changeSource(sampleJson)} status={<AtsPanel snapshot={snapshot} pending={pending} stale={Boolean(previewNote)} />}
-        ready={Boolean(snapshot)} onDownload={() => {
-          if (snapshot) downloadBlob(new Blob([snapshot.bytes], { type: 'application/pdf' }), resumeFilename(snapshot.resume.name));
+        ready={Boolean(snapshot) && !pending} onDownload={() => {
+          if (!snapshot) return;
+          const { bytes, settings, resume } = snapshot;
+          downloadBlob(new Blob([bytes], { type: 'application/pdf' }), resumeFilename(settings.title ?? defaultResumeTitle(resume.name)));
         }}
       />
       {compact && (
@@ -205,7 +211,7 @@ export default function App() {
               <h2 id="settings-heading">Settings</h2>
             </div>
           </div>
-          <SettingsPanel />
+          <SettingsPanel defaultTitle={parsed.resume ? defaultTitle : defaultResumeTitle(snapshot?.resume.name ?? '')} />
         </aside>
       </main>
       {dragging && <div className={styles.dropOverlay}><div>Drop your resume JSON</div></div>}
